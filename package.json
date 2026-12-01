@@ -20,6 +20,7 @@
     "ios",
     "cpp",
     "*.podspec",
+    "swiftpm",
     "react-native.config.js",
     "!ios/build",
     "!android/build",
@@ -134,6 +135,10 @@
         }
       ]
     ]
+  },
+  "swiftpmConfig": {
+    "name": "QonversionReactNative",
+    "autolinkingPlugin": "./swiftpm/autolink.js"
   },
   "codegenConfig": {
     "name": "QonversionSdkSpec",

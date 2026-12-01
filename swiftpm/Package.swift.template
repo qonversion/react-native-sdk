@@ -1,0 +1,41 @@
+// swift-tools-version: 6.0
+import PackageDescription
+
+let reactHeaders: [Target.Dependency] = [
+__HEADER_DEPENDENCIES__
+]
+
+let package = Package(
+    name: "QonversionReactNative",
+    platforms: [.iOS("15.1")],
+    products: [.library(name: "QonversionReactNative", targets: ["QonversionReactNative"])],
+    dependencies: [
+        __REACT_DEPENDENCY__,
+        .package(name: __CODEGEN_NAME__, path: __CODEGEN_PATH__),
+        .package(url: "https://github.com/qonversion/sandwich-sdk.git", exact: "__SANDWICH_VERSION__"),
+    ],
+    targets: [
+        .target(
+            name: "QonversionSwiftBridge",
+            dependencies: reactHeaders + [.product(name: "QonversionSandwich", package: "sandwich-sdk")],
+            path: "Native",
+            sources: ["RNQonversionImpl.swift", "RNNoCodesImpl.swift"]
+        ),
+        .target(
+            name: "QonversionReactNative",
+            dependencies: reactHeaders + ["QonversionSwiftBridge"],
+            path: ".",
+            sources: ["Native/RNQonversion.mm", "Native/RNNoCodes.mm"],
+            publicHeadersPath: "include",
+            cxxSettings: [
+                .define("QONVERSION_SWIFTPM"),
+                // Xcode stages the Swift compatibility header next to its generated module map.
+                .unsafeFlags(["-iquote", "${GENERATED_MODULEMAP_DIR}"]),
+                .define("DEBUG", .when(configuration: .debug)),
+                .define("NDEBUG", .when(configuration: .release)),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v5],
+    cxxLanguageStandard: .cxx20
+)
